@@ -458,27 +458,125 @@
 
         <!-- ==================== TAB: MATERI AJAR ==================== -->
         <div id="tab-materi" class="tab-content hidden space-y-6">
-          <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center">
-                <i data-lucide="book-open" class="w-5 h-5"></i>
+
+          <!-- FORM TAMBAH MATERI AJAR (KHUSUS GURU) -->
+          <div id="guru-materi-panel" class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center gap-3.5 mb-6">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-cyan-600 text-white flex items-center justify-center shadow-md shadow-cyan-500/20">
+                <i data-lucide="book-plus" class="w-5 h-5"></i>
               </div>
               <div>
-                <h2 class="text-lg font-extrabold text-slate-800">Ruang Materi Ajar Informatika</h2>
-                <p class="text-xs text-slate-500">Kumpulan modul pembelajaran Fase D (Kelas IX)</p>
+                <h2 class="text-lg font-extrabold text-slate-800">Tambah & Publikasikan Materi Ajar</h2>
+                <p class="text-xs text-slate-500">Bagikan modul PDF/Word/PPT, ringkasan pembelajaran, serta link YouTube atau Google Drive</p>
               </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
-                <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-700 text-[11px] font-bold">Bab 1 • Berpikir Komputasional</span>
-                <h3 class="font-bold text-slate-800 mt-2">Struktur Data, Algoritma & Representasi Data</h3>
-                <p class="text-xs text-slate-500 mt-1">Materi pengantar pemecahan masalah komputasional dan konversi sistem bilangan.</p>
+
+            <form id="form-materi-guru" onsubmit="simpanMateriGuru(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Bab / Elemen Informatika</label>
+                  <select id="materi-bab" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 outline-none text-sm font-semibold bg-white">
+                    <option value="Bab 1 • Berpikir Komputasional">Bab 1 • Berpikir Komputasional</option>
+                    <option value="Bab 2 • Teknologi Informasi & Komunikasi">Bab 2 • Teknologi Informasi & Komunikasi</option>
+                    <option value="Bab 3 • Sistem Komputer">Bab 3 • Sistem Komputer</option>
+                    <option value="Bab 4 • Jaringan Komputer & Internet">Bab 4 • Jaringan Komputer & Internet</option>
+                    <option value="Bab 5 • Analisis Data">Bab 5 • Analisis Data</option>
+                    <option value="Bab 6 • Algoritma & Pemrograman">Bab 6 • Algoritma & Pemrograman</option>
+                    <option value="Bab 7 • Dampak Sosial Informatika">Bab 7 • Dampak Sosial Informatika</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Judul Materi Ajar</label>
+                  <input type="text" id="materi-judul" required placeholder="Contoh: Struktur Data, Algoritma & Representasi Data"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 outline-none text-sm font-medium">
+                </div>
               </div>
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-bold">Bab 2 • Teknologi Informasi & Komunikasi</span>
-                <h3 class="font-bold text-slate-800 mt-2">Integrasi Konten Aplikasi Perkantoran & Blog/Vlog</h3>
-                <p class="text-xs text-slate-500 mt-1">Panduan penyusunan dokumen laporan dan pembuatan konten media digital.</p>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Ringkasan / Instruksi Belajar</label>
+                <textarea id="materi-ringkasan" rows="3" required placeholder="Tuliskan poin-poin penting materi atau petunjuk belajar untuk siswa..."
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 outline-none text-sm"></textarea>
               </div>
+
+              <!-- Pemilihan Target Kelas: Semua atau Sebagian -->
+              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-2.5">Target Distribusi Kelas</label>
+                <div class="flex flex-wrap gap-5">
+                  <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                    <input type="radio" name="target_materi_mode" value="SEMUA" checked onchange="togglePilihKelas('materi', false)" class="w-4 h-4 accent-sky-600">
+                    Semua Kelas
+                  </label>
+                  <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                    <input type="radio" name="target_materi_mode" value="PILIH" onchange="togglePilihKelas('materi', true)" class="w-4 h-4 accent-sky-600">
+                    Pilih Beberapa Kelas
+                  </label>
+                </div>
+
+                <div id="box-kelas-materi" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 pt-3 mt-3 border-t border-slate-200">
+                  <!-- Dirender otomatis dari Master Kelas -->
+                </div>
+              </div>
+
+              <!-- Upload File Dokumen & Link YouTube / Drive -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                    Unggah Modul / Bahan Ajar (PDF / Word / PPT)
+                  </label>
+                  <input type="file" id="materi-file" accept=".pdf,.doc,.docx,.ppt,.pptx"
+                    class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 border border-slate-200 rounded-xl p-1.5 bg-white">
+                  <p class="text-[11px] text-slate-400 mt-1">Format didukung: .pdf, .doc, .docx, .ppt, .pptx</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                    Link Video / Referensi (Opsional)
+                  </label>
+                  <input type="url" id="materi-link" placeholder="https://youtube.com/... atau https://drive.google.com/..."
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-500 outline-none text-sm">
+                  <p class="text-[11px] text-slate-400 mt-1">Sematkan tautan YouTube, Google Drive, atau media pembelajaran lainnya</p>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" id="btn-submit-materi"
+                  class="w-full sm:w-auto px-7 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md shadow-sky-600/20 transition flex items-center justify-center gap-2">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Terbitkan Materi Ajar</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- DAFTAR RUANG MATERI AJAR (TAMPIL UNTUK GURU & SISWA) -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-lg font-extrabold text-slate-800">Ruang Materi Ajar Informatika</h2>
+                  <p class="text-xs text-slate-500">Kumpulan modul pembelajaran Fase D (Kelas IX)</p>
+                </div>
+              </div>
+
+              <!-- Filter Bab -->
+              <select id="filter-materi-bab" onchange="muatDaftarMateri()"
+                class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-slate-700 outline-none">
+                <option value="ALL">Semua Bab</option>
+                <option value="Bab 1">Bab 1 • Berpikir Komputasional</option>
+                <option value="Bab 2">Bab 2 • TIK</option>
+                <option value="Bab 3">Bab 3 • Sistem Komputer</option>
+                <option value="Bab 4">Bab 4 • Jaringan Komputer</option>
+                <option value="Bab 5">Bab 5 • Analisis Data</option>
+                <option value="Bab 6">Bab 6 • Algoritma & Pemrograman</option>
+                <option value="Bab 7">Bab 7 • Dampak Sosial</option>
+              </select>
+            </div>
+
+            <div id="list-materi-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Kartu materi dirender otomatis oleh JavaScript -->
             </div>
           </div>
         </div>
@@ -939,6 +1037,32 @@
       { id: 's9', nis: '2425009', nama: 'Hendra Wijaya', kelas: 'IX-F' }
     ];
 
+    // Data Default Materi Ajar
+    const defaultLocalMateri = [
+      {
+        id: 'mtr-101',
+        bab: 'Bab 1 • Berpikir Komputasional',
+        judul: 'Struktur Data, Algoritma & Representasi Data',
+        ringkasan: 'Materi pengantar pemecahan masalah komputasional, struktur data graf & pohon (tree), serta konversi sistem bilangan biner, oktal, dan desimal.',
+        target_kelas: ['SEMUA'],
+        file_url: '#',
+        nama_file: 'Modul_Bab1_Berpikir_Komputasional_IX.pdf',
+        link_referensi: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        created_at: new Date().toISOString()
+      },
+      {
+        id: 'mtr-102',
+        bab: 'Bab 2 • Teknologi Informasi & Komunikasi',
+        judul: 'Integrasi Konten Aplikasi Perkantoran & Blog/Vlog',
+        ringkasan: 'Panduan integrasi objek antar aplikasi pengolah kata, angka, dan presentasi serta pembuatan konten edukatif melalui blog dan vlog.',
+        target_kelas: ['SEMUA'],
+        file_url: '#',
+        nama_file: 'Modul_Bab2_TIK_Integrasi_Konten.docx',
+        link_referensi: 'https://drive.google.com',
+        created_at: new Date().toISOString()
+      }
+    ];
+
     const defaultLocalTugas = [
       {
         id: 'tgs-101',
@@ -1003,7 +1127,6 @@
     function getAbsensiRecords() {
       const stored = localStorage.getItem('smp_absensi_records');
       if (stored) return JSON.parse(stored);
-      // Seed contoh data kehadiran hari ini agar grafik langsung informatif
       const today = getTodayISO();
       const seed = [
         { id: 'abs-1', nis: '2425001', nama: 'Ahmad Fauzan', kelas: 'IX-A', tanggal: today, status: 'Hadir', alasan: '' },
@@ -1166,6 +1289,7 @@
 
       // Tampilkan / Sembunyikan Menu & Panel sesuai Role
       document.getElementById('nav-master-btn').classList.toggle('hidden', !isGuru);
+      document.getElementById('guru-materi-panel').classList.toggle('hidden', !isGuru);
       document.getElementById('guru-tugas-panel').classList.toggle('hidden', !isGuru);
       document.getElementById('guru-ujian-panel').classList.toggle('hidden', !isGuru);
       document.getElementById('guru-absensi-panel').classList.toggle('hidden', !isGuru);
@@ -1204,6 +1328,7 @@
 
       if (tabName === 'beranda') renderGrafikDashboard();
       if (tabName === 'master') renderMasterData();
+      if (tabName === 'materi') muatDaftarMateri();
       if (tabName === 'absensi') {
         if (currentUser.role === 'guru') renderAbsensiGuru();
         else renderAbsensiSiswa();
@@ -1220,7 +1345,17 @@
     function sinkronkanOpsiKelas() {
       const kelasList = getMasterKelas();
 
-      // 1. Checkbox di Form Tugas
+      // 1. Checkbox di Form Materi Ajar
+      const boxMateri = document.getElementById('box-kelas-materi');
+      if (boxMateri) {
+        boxMateri.innerHTML = kelasList.map(k => `
+          <label class="flex items-center gap-2 text-xs font-bold bg-white px-3 py-2 rounded-xl border border-slate-200 hover:border-sky-400 cursor-pointer">
+            <input type="checkbox" name="kelas_materi" value="${k}" class="accent-sky-600"> Kelas ${k}
+          </label>
+        `).join('');
+      }
+
+      // 2. Checkbox di Form Tugas
       const boxTugas = document.getElementById('box-kelas-tugas');
       boxTugas.innerHTML = kelasList.map(k => `
         <label class="flex items-center gap-2 text-xs font-bold bg-white px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer">
@@ -1228,7 +1363,7 @@
         </label>
       `).join('');
 
-      // 2. Checkbox di Form Ujian
+      // 3. Checkbox di Form Ujian
       const boxUjian = document.getElementById('box-kelas-ujian');
       boxUjian.innerHTML = kelasList.map(k => `
         <label class="flex items-center gap-2 text-xs font-bold bg-white px-3 py-2 rounded-xl border border-slate-200 hover:border-emerald-400 cursor-pointer">
@@ -1236,7 +1371,7 @@
         </label>
       `).join('');
 
-      // 3. Select di Master Siswa & Filter
+      // 4. Select di Master Siswa & Filter
       const selSiswa = document.getElementById('siswa-kelas-select');
       if (selSiswa) {
         selSiswa.innerHTML = kelasList.map(k => `<option value="${k}">${k}</option>`).join('');
@@ -1246,7 +1381,7 @@
         filterMaster.innerHTML = `<option value="ALL">Semua Kelas</option>` + kelasList.map(k => `<option value="${k}">${k}</option>`).join('');
       }
 
-      // 4. Select di Absensi Guru
+      // 5. Select di Absensi Guru
       const selAbsenGuru = document.getElementById('absen-guru-kelas');
       if (selAbsenGuru) {
         selAbsenGuru.innerHTML = kelasList.map(k => `<option value="${k}">Kelas ${k}</option>`).join('');
@@ -1429,7 +1564,6 @@
       const ctx2 = document.getElementById('dashboardChartSecondary').getContext('2d');
 
       if (isGuru) {
-        // Update Stat Cards Guru
         const todayRecords = absensiList.filter(r => r.tanggal === today);
         const hadirToday = todayRecords.filter(r => r.status === 'Hadir').length;
         const pctHadir = siswaList.length > 0 ? Math.round((hadirToday / siswaList.length) * 100) : 0;
@@ -1503,7 +1637,6 @@
           }
         });
       } else {
-        // Dashboard Grafik Siswa
         const myRecords = absensiList.filter(r => r.nama.toLowerCase() === currentUser.nama.toLowerCase());
         const myHadir = myRecords.filter(r => r.status === 'Hadir').length;
         const mySakit = myRecords.filter(r => r.status === 'Sakit').length;
@@ -1566,11 +1699,169 @@
       }
     }
 
+    // ==================== FITUR MATERI AJAR (GURU & SISWA) ====================
+    async function simpanMateriGuru(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-materi');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menerbitkan Materi...</span>';
+
+      try {
+        const targetKelas = ambilTargetKelas('materi');
+        const bab = document.getElementById('materi-bab').value;
+        const judul = document.getElementById('materi-judul').value.trim();
+        const ringkasan = document.getElementById('materi-ringkasan').value.trim();
+        const linkReferensi = document.getElementById('materi-link').value.trim();
+        const fileInput = document.getElementById('materi-file').files[0];
+
+        let fileUrl = null;
+        let namaFile = null;
+
+        if (fileInput) {
+          namaFile = fileInput.name;
+          if (isSupabaseConfigured) {
+            const safeName = `${Date.now()}_${fileInput.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            const filePath = `materi-ajar/${safeName}`;
+            const { error: upErr } = await supabaseClient.storage
+              .from('portal-files')
+              .upload(filePath, fileInput);
+            if (upErr) throw upErr;
+
+            const { data: pubUrl } = supabaseClient.storage
+              .from('portal-files')
+              .getPublicUrl(filePath);
+            fileUrl = pubUrl.publicUrl;
+          } else {
+            fileUrl = URL.createObjectURL(fileInput);
+          }
+        }
+
+        const newMateri = {
+          id: 'mtr-' + Date.now(),
+          bab,
+          judul,
+          ringkasan,
+          target_kelas: targetKelas,
+          file_url: fileUrl,
+          nama_file: namaFile,
+          link_referensi: linkReferensi || null,
+          created_at: new Date().toISOString()
+        };
+
+        if (isSupabaseConfigured) {
+          const { id, ...dbPayload } = newMateri;
+          const { error } = await supabaseClient.from('materi_ajar').insert([dbPayload]);
+          if (error) throw error;
+        } else {
+          const existing = JSON.parse(localStorage.getItem('smp_local_materi') || JSON.stringify(defaultLocalMateri));
+          existing.unshift(newMateri);
+          localStorage.setItem('smp_local_materi', JSON.stringify(existing));
+        }
+
+        alert('Materi ajar berhasil diterbitkan!');
+        document.getElementById('form-materi-guru').reset();
+        togglePilihKelas('materi', false);
+        muatDaftarMateri();
+      } catch (err) {
+        alert('Gagal menerbitkan materi: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="upload-cloud" class="w-4 h-4"></i><span>Terbitkan Materi Ajar</span>';
+        lucide.createIcons();
+      }
+    }
+
+    async function hapusMateriGuru(id) {
+      if (!confirm('Hapus materi ajar ini?')) return;
+      if (isSupabaseConfigured) {
+        await supabaseClient.from('materi_ajar').delete().eq('id', id);
+      } else {
+        const existing = JSON.parse(localStorage.getItem('smp_local_materi') || JSON.stringify(defaultLocalMateri));
+        localStorage.setItem('smp_local_materi', JSON.stringify(existing.filter(m => m.id !== id)));
+      }
+      muatDaftarMateri();
+    }
+
+    async function muatDaftarMateri() {
+      let materiList = [];
+      if (isSupabaseConfigured) {
+        let query = supabaseClient.from('materi_ajar').select('*').order('created_at', { ascending: false });
+        if (currentUser.role === 'siswa') {
+          query = query.or(`target_kelas.cs.{"SEMUA"},target_kelas.cs.{"${currentUser.kelas}"}`);
+        }
+        const { data, error } = await query;
+        if (!error && data) materiList = data;
+      } else {
+        const all = JSON.parse(localStorage.getItem('smp_local_materi') || JSON.stringify(defaultLocalMateri));
+        materiList = currentUser.role === 'siswa'
+          ? all.filter(m => m.target_kelas.includes('SEMUA') || m.target_kelas.includes(currentUser.kelas))
+          : all;
+      }
+
+      const babFilter = document.getElementById('filter-materi-bab')?.value || 'ALL';
+      if (babFilter !== 'ALL') {
+        materiList = materiList.filter(m => m.bab.startsWith(babFilter));
+      }
+
+      const container = document.getElementById('list-materi-container');
+      if (materiList.length === 0) {
+        container.innerHTML = `<div class="md:col-span-2 p-8 rounded-2xl border border-dashed border-slate-200 text-center text-sm text-slate-400">Belum ada materi ajar pada kategori ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = materiList.map(m => {
+        const linkInfo = deteksiLabelLink(m.link_referensi);
+        const badgeKelas = m.target_kelas.includes('SEMUA')
+          ? '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">Semua Kelas</span>'
+          : m.target_kelas.map(k => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold">${k}</span>`).join(' ');
+
+        return `
+          <div class="p-5 rounded-2xl border border-slate-200/90 bg-slate-50/60 hover:bg-white hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-700 text-[11px] font-bold">${m.bab}</span>
+                <div class="flex flex-wrap gap-1">${badgeKelas}</div>
+              </div>
+              <h3 class="font-extrabold text-slate-800 text-base leading-snug">${m.judul}</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${m.ringkasan}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                ${m.nama_file ? `
+                  <a href="${m.file_url || '#'}" target="_blank" download="${m.nama_file}"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                    <span>Unduh Modul</span>
+                  </a>
+                ` : ''}
+
+                ${linkInfo ? `
+                  <a href="${m.link_referensi}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${linkInfo.color}">
+                    <i data-lucide="${linkInfo.icon}" class="w-3.5 h-3.5"></i>
+                    <span>${linkInfo.label}</span>
+                  </a>
+                ` : ''}
+              </div>
+
+              ${currentUser.role === 'guru' ? `
+                <button type="button" onclick="hapusMateriGuru('${m.id}')"
+                  class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition" title="Hapus Materi">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
     // ==================== ABSENSI SISWA (HADIR / SAKIT / IZIN + ALASAN + UCAPAN) ====================
     function pilihStatusAbsenSiswa(status) {
       selectedStatusSiswa = status;
 
-      // Highlight tombol terpilih
       document.querySelectorAll('.status-absen-card').forEach(btn => {
         btn.classList.remove('ring-2', 'ring-indigo-500', 'border-indigo-500', 'bg-white');
       });
@@ -1579,7 +1870,6 @@
         activeBtn.classList.add('ring-2', 'ring-indigo-500', 'border-indigo-500', 'bg-white');
       }
 
-      // Tampilkan input alasan jika Sakit atau Izin
       const boxAlasan = document.getElementById('box-alasan-siswa');
       if (status === 'Sakit' || status === 'Izin') {
         boxAlasan.classList.remove('hidden');
@@ -1588,7 +1878,6 @@
         boxAlasan.classList.add('hidden');
       }
 
-      // Tampilkan ucapan sesuai pilihan
       const boxUcapan = document.getElementById('box-ucapan-siswa');
       boxUcapan.classList.remove('hidden');
 
@@ -1705,7 +1994,6 @@
       const allAbsensi = getAbsensiRecords();
       const todayAbsensi = allAbsensi.filter(r => r.kelas === kelas && r.tanggal === tanggal);
 
-      // 1. Render Tabel Absen Manual
       const tbodyManual = document.getElementById('tbody-absen-manual');
       if (siswaKelas.length === 0) {
         tbodyManual.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data siswa di kelas ${kelas}. Tambahkan melalui menu Master Data.</td></tr>`;
@@ -1736,7 +2024,6 @@
         }).join('');
       }
 
-      // 2. Render Tabel Progres Kehadiran per Siswa di Kelas Terpilih
       const tbodyProgres = document.getElementById('tbody-progres-siswa');
       if (siswaKelas.length === 0) {
         tbodyProgres.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
@@ -2299,6 +2586,7 @@
     }
 
     function muatSemuaData() {
+      muatDaftarMateri();
       muatDaftarTugas();
       muatDaftarUjian();
       renderGrafikDashboard();
