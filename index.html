@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SMART CLASS DIGITAL </title>
+  <title>SMP SMART LEARNING - Portal Guru & Siswa</title>
 
   <!-- KONFIGURASI PWA (PROGRESSIVE WEB APP) -->
   <link rel="manifest" href="manifest.json" />
@@ -35,7 +35,6 @@
       body { background: white !important; }
       .print-area { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
     }
-    /* Animasi Teks Berjalan (Marquee) */
     @keyframes marqueeScroll {
       0% { transform: translateX(0%); }
       100% { transform: translateX(-50%); }
@@ -48,7 +47,6 @@
     .marquee-wrapper:hover .animate-marquee {
       animation-play-state: paused;
     }
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -68,7 +66,7 @@
     </div>
   </div>
 
-  <!-- TOMBOL INSTALL APLIKASI PWA (MUNCUL OTOMATIS DI HP / BROWSER PENDUKUNG) -->
+  <!-- TOMBOL INSTALL APLIKASI PWA -->
   <button id="btn-install-pwa" onclick="triggerInstallPWA()"
     class="no-print hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 text-white font-extrabold text-xs shadow-2xl shadow-indigo-500/30 hover:scale-105 active:scale-95 transition-all items-center gap-2 border border-white/25">
     <i data-lucide="smartphone" class="w-4 h-4"></i>
@@ -112,7 +110,6 @@
         </button>
       </form>
 
-      <!-- Tombol Install di Halaman Login (Khusus jika dibuka via Browser HP) -->
       <div id="login-install-box" class="hidden pt-1">
         <button type="button" onclick="triggerInstallPWA()"
           class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center justify-center gap-2 transition">
@@ -135,7 +132,6 @@
     <!-- SIDEBAR NAVIGASI -->
     <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200/80 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between shadow-xs">
       <div class="overflow-y-auto flex-1">
-        <!-- Brand Header (Berubah warna sesuai Role) -->
         <div id="sidebar-brand-box" class="h-20 px-6 flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shadow-inner border border-white/20">
@@ -151,7 +147,6 @@
           </button>
         </div>
 
-        <!-- Menu Items Container -->
         <nav id="sidebar-menu" class="p-4 space-y-2"></nav>
       </div>
 
@@ -182,7 +177,6 @@
 
     <!-- KONTEN UTAMA -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Topbar -->
       <header id="top-header" class="no-print h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-20">
         <div class="flex items-center gap-3">
           <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
@@ -202,7 +196,7 @@
         </div>
       </header>
 
-      <!-- BANNER TEKS BERJALAN (MOTIVASI & UCAPAN SEMANGAT) -->
+      <!-- BANNER TEKS BERJALAN -->
       <div id="marquee-banner" class="no-print marquee-wrapper overflow-hidden py-2.5 px-4 border-b flex items-center gap-3 bg-gradient-to-r from-indigo-50 via-blue-50 to-indigo-50 border-indigo-100 text-indigo-800">
         <div id="marquee-label" class="shrink-0 px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-indigo-600 text-white flex items-center gap-1.5 shadow-2xs">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -248,6 +242,8 @@
       auth: { persistSession: false, autoRefreshToken: false }
     });
 
+    const MAX_SISWA_FILE_BYTES = 1 * 1024 * 1024; // 1 MB (1.048.576 bytes)
+
     // -----------------------------------------------------------------------
     // 2. PWA SERVICE WORKER & INSTALL PROMPT HANDLER
     // -----------------------------------------------------------------------
@@ -287,9 +283,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('Service Worker belum aktif:', err);
-        });
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
@@ -309,14 +303,11 @@
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          hideInstallButtons();
-        }
+        if (outcome === 'accepted') hideInstallButtons();
         deferredInstallPrompt = null;
         return;
       }
 
-      // Panduan jika dibuka di iPhone/iPad (Safari) atau browser yang belum memicu prompt otomatis
       openModal('Cara Pasang Aplikasi di HP', `
         <div class="space-y-4 text-sm text-slate-700">
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-2">
@@ -334,7 +325,7 @@
               <i data-lucide="tablet-smartphone" class="w-4 h-4"></i> Untuk Pengguna iPhone / iPad (Safari):
             </p>
             <ol class="list-decimal pl-5 space-y-1 text-xs text-emerald-950">
-              <li>Ketuk tombol <strong>Bagikan / Share</strong> (ikon kotak dengan panah ke atas) di bagian bawah Safari.</li>
+              <li>Ketuk tombol <strong>Bagikan / Share</strong> di bagian bawah Safari.</li>
               <li>Gulir ke bawah dan pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
               <li>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</li>
             </ol>
@@ -376,8 +367,17 @@
     };
 
     // -----------------------------------------------------------------------
-    // 4. UTILITAS UI & TANGGAL LOKAL
+    // 4. UTILITAS UI, MULTI-KELAS & FORMATTER
     // -----------------------------------------------------------------------
+    function generateUUID() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
     function getTodayLocal() {
       const now = new Date();
       const y = now.getFullYear();
@@ -388,6 +388,41 @@
 
     function getCurrentMonthLocal() {
       return getTodayLocal().slice(0, 7);
+    }
+
+    function detectSocialPlatform(url) {
+      if (!url) return null;
+      const u = url.toLowerCase();
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return { label: 'Video YouTube', icon: 'youtube', cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' };
+      if (u.includes('instagram.com')) return { label: 'Postingan Instagram', icon: 'instagram', cls: 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100' };
+      if (u.includes('tiktok.com')) return { label: 'Video TikTok', icon: 'video', cls: 'bg-slate-900 text-white border-slate-800 hover:bg-slate-800' };
+      if (u.includes('facebook.com') || u.includes('fb.watch')) return { label: 'Postingan Facebook', icon: 'facebook', cls: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' };
+      if (u.includes('twitter.com') || u.includes('x.com')) return { label: 'Postingan X / Twitter', icon: 'share-2', cls: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100' };
+      return { label: 'Tautan Media / Referensi', icon: 'external-link', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' };
+    }
+
+    function toggleAllClassCheckboxes(prefix, isChecked) {
+      document.querySelectorAll(`input[name="${prefix}-kelas-cb"]`).forEach(cb => {
+        cb.checked = isChecked;
+      });
+      updateSelectedClassCount(prefix);
+    }
+
+    function updateSelectedClassCount(prefix) {
+      const allCbs = [...document.querySelectorAll(`input[name="${prefix}-kelas-cb"]`)];
+      const checkedCount = allCbs.filter(c => c.checked).length;
+      const masterCb = document.getElementById(`${prefix}-select-all-kelas`);
+      const counterEl = document.getElementById(`${prefix}-selected-count`);
+
+      if (masterCb) {
+        masterCb.checked = allCbs.length > 0 && checkedCount === allCbs.length;
+        masterCb.indeterminate = checkedCount > 0 && checkedCount < allCbs.length;
+      }
+      if (counterEl) {
+        counterEl.textContent = checkedCount === allCbs.length && allCbs.length > 0
+          ? `Semua kelas dipilih (${checkedCount})`
+          : `${checkedCount} dari ${allCbs.length} kelas dipilih`;
+      }
     }
 
     function showToast(message, type = 'success') {
@@ -407,7 +442,7 @@
       setTimeout(() => {
         el.classList.add('opacity-0', 'translate-x-5');
         setTimeout(() => el.remove(), 300);
-      }, 3800);
+      }, 4200);
     }
 
     function setLoading(show, text = 'Memuat data...') {
@@ -468,7 +503,6 @@
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
       });
 
-      // Tampilkan tombol panduan install khusus iOS Safari jika belum standalone
       if (isIosDevice() && !isStandaloneApp()) {
         showInstallButtons();
       }
@@ -630,8 +664,8 @@
         { id: 'dashboard', label: 'Dashboard', sub: 'Grafik & Rekap Absen', icon: 'layout-dashboard', iconBg: 'from-indigo-500 to-purple-600' },
         { id: 'absensi', label: 'Absensi Siswa', sub: 'Manual & Unduh Rekap', icon: 'calendar-check-2', iconBg: 'from-cyan-500 to-teal-600' },
         { id: 'master', label: 'Master Data', sub: 'Kelas & Import Siswa', icon: 'database', iconBg: 'from-sky-500 to-blue-600' },
-        { id: 'tugas', label: 'Tugas Kelas', sub: 'Kelola & Nilai Tugas', icon: 'clipboard-check', iconBg: 'from-amber-500 to-orange-600' },
-        { id: 'ujian', label: 'Ujian Digital', sub: 'UH, PTS & ASAS', icon: 'file-badge-2', iconBg: 'from-emerald-500 to-teal-600' },
+        { id: 'tugas', label: 'Tugas Kelas', sub: 'Multi-Kelas & Lampiran', icon: 'clipboard-check', iconBg: 'from-amber-500 to-orange-600' },
+        { id: 'ujian', label: 'Ujian Digital', sub: 'Jadwal UH, PTS & ASAS', icon: 'file-badge-2', iconBg: 'from-emerald-500 to-teal-600' },
         { id: 'rekap', label: 'Rekap Nilai', sub: 'Laporan & Ekspor Excel', icon: 'bar-chart-3', iconBg: 'from-rose-500 to-pink-600' },
         { id: 'pengaturan', label: 'Pengaturan', sub: 'Profil, Bobot & PWA', icon: 'sliders-horizontal', iconBg: 'from-slate-600 to-slate-800' }
       ] : [
@@ -702,7 +736,7 @@
         master: 'Master Data Kelas & Siswa',
         kelas: 'Informasi Kelas & Teman Sekelas',
         tugas: 'Manajemen Tugas',
-        ujian: 'Portal Ujian (UH, PTS, ASAS)',
+        ujian: 'Portal Jadwal & Ujian (UH, PTS, ASAS)',
         rekap: 'Rekapitulasi Nilai Akhir',
         pengaturan: 'Pengaturan Akun & Aplikasi'
       };
@@ -728,7 +762,7 @@
     }
 
     // =======================================================================
-    // 8. MODUL GURU: DASHBOARD (GRAFIK + REKAP ABSENSI PER KELAS)
+    // 8. MODUL GURU: DASHBOARD
     // =======================================================================
     function renderGuruDashboard() {
       const main = document.getElementById('main-content');
@@ -750,7 +784,6 @@
       });
 
       main.innerHTML = `
-        <!-- Banner Sambutan Guru -->
         <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 rounded-3xl p-6 text-white shadow-lg shadow-indigo-200/60 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white/20 backdrop-blur-xs">Ruang Kerja Pendidik</span>
@@ -767,7 +800,6 @@
           </div>
         </div>
 
-        <!-- Kartu Statistik Utama -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-sm">
@@ -839,7 +871,6 @@
                     </div>
                   </div>
 
-                  <!-- Progress Bar Kehadiran -->
                   <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
                     <div style="width: ${rk.total ? (rk.hadir/rk.total)*100 : 0}%" class="bg-emerald-500" title="Hadir: ${rk.hadir}"></div>
                     <div style="width: ${rk.total ? (rk.sakit/rk.total)*100 : 0}%" class="bg-amber-400" title="Sakit: ${rk.sakit}"></div>
@@ -847,7 +878,6 @@
                     <div style="width: ${rk.total ? (rk.alfa/rk.total)*100 : 0}%" class="bg-rose-500" title="Alfa: ${rk.alfa}"></div>
                   </div>
 
-                  <!-- Lencana Status -->
                   <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
                     <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-100">
                       <span class="block text-sm font-extrabold text-emerald-700">${rk.hadir}</span>
@@ -877,7 +907,6 @@
           `}
         </div>
 
-        <!-- Grafik Nilai & Sebaran Siswa -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-indigo-100 shadow-xs">
             <div class="mb-4">
@@ -1309,7 +1338,7 @@
           <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-2">
             <p class="font-extrabold">Petunjuk Format File Excel (.xlsx / .xls):</p>
             <ul class="list-disc pl-4 space-y-1">
-              <li>Gunakan kolom: <strong>Nama Lengkap</strong>, <strong>NIS</strong>, <strong>Kelas</strong>, <strong>Email</strong>, dan <strong>Password</strong> (minimal 6 karakter).</li>
+              <li>Gunakan kolom: <strong>Nama Lengkap</strong>, <strong>NIS</strong>, <strong>Kelas</strong>, <strong>Email</strong> (wajib unik setiap siswa), dan <strong>Password</strong> (minimal 6 karakter).</li>
               <li>Nama kelas harus sesuai dengan data kelas yang ada: <strong>${escapeHtml(daftarKelasStr)}</strong>.</li>
             </ul>
             <button type="button" onclick="downloadTemplateSiswa()" class="mt-2 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl inline-flex items-center gap-1.5">
@@ -1397,6 +1426,8 @@
           logBox.innerHTML += `<p class="text-emerald-600">✔ ${escapeHtml(nama)} berhasil didaftarkan.</p>`;
         }
         logBox.scrollTop = logBox.scrollHeight;
+        // Jeda singkat agar tidak memicu rate-limit Supabase
+        await new Promise(res => setTimeout(res, 500));
       }
 
       setLoading(false);
@@ -1411,7 +1442,7 @@
         <form onsubmit="simpanKelas(event, '${kelasId || ''}')" class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Kelas</label>
-            <input type="text" id="input-nama-kelas" required value="${escapeHtml(item?.nama_kelas || '')}" placeholder="Contoh: IX A"
+            <input type="text" id="input-nama-kelas" required value="${escapeHtml(item?.nama_kelas || '')}" placeholder="Contoh: Kelas 9A"
               class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
           </div>
           <div>
@@ -1575,7 +1606,7 @@
     }
 
     // =======================================================================
-    // 11. MODUL GURU: TUGAS (CRUD & PENILAIAN)
+    // 11. MODUL GURU: TUGAS (MULTI-KELAS + WORD/PDF + LINK MEDIA SOSIAL)
     // =======================================================================
     function renderGuruTugas(filterKelas = 'ALL', filterMapel = 'ALL') {
       const main = document.getElementById('main-content');
@@ -1600,7 +1631,7 @@
             </select>
           </div>
           <button onclick="modalFormTugas()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> Buat Tugas Baru
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Buat & Publikasi Tugas
           </button>
         </div>
 
@@ -1609,16 +1640,38 @@
             list.map(t => {
               const totalSiswaKelas = cache.siswa.filter(s => s.kelas_id === t.kelas_id).length;
               const jmlKumpul = cache.pengumpulan.filter(p => p.tugas_id === t.id).length;
+              const soc = detectSocialPlatform(t.link_medsos);
               return `
                 <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs flex flex-col justify-between space-y-4">
-                  <div class="space-y-2">
+                  <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-600">${escapeHtml(t.kelas?.nama_kelas || '-')}</span>
                       <span class="text-xs font-bold text-amber-600">${escapeHtml(t.mata_pelajaran)}</span>
                     </div>
                     <h4 class="font-extrabold text-slate-800 text-base line-clamp-2">${escapeHtml(t.judul)}</h4>
                     <p class="text-xs text-slate-500 line-clamp-3">${escapeHtml(t.deskripsi || 'Tidak ada instruksi tambahan.')}</p>
-                    <div class="pt-2 text-xs text-slate-400 flex items-center gap-1.5">
+
+                    <!-- Lampiran File Word/PDF & Link Media Sosial Guru -->
+                    ${(t.file_url || t.link_medsos) ? `
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${t.file_url ? `
+                          <a href="${escapeHtml(t.file_url)}" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span class="truncate max-w-[150px]">${escapeHtml(t.file_nama || 'File Lampiran')}</span>
+                          </a>
+                        ` : ''}
+                        ${soc ? `
+                          <a href="${escapeHtml(t.link_medsos)}" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${soc.cls}">
+                            <i data-lucide="${soc.icon}" class="w-3.5 h-3.5"></i>
+                            <span>${soc.label}</span>
+                          </a>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+
+                    <div class="pt-1 text-xs text-slate-400 flex items-center gap-1.5">
                       <i data-lucide="clock" class="w-3.5 h-3.5"></i>
                       <span>Tenggat: ${formatDate(t.tenggat_waktu)}</span>
                     </div>
@@ -1644,7 +1697,9 @@
     function modalFormTugas(tugasId = null) {
       const t = tugasId ? cache.tugas.find(x => x.id === tugasId) : null;
       const defaultDeadline = t?.tenggat_waktu ? new Date(t.tenggat_waktu).toISOString().slice(0, 16) : '';
-      openModal(t ? 'Edit Tugas' : 'Tambah Tugas Baru', `
+      const isEdit = Boolean(t);
+
+      openModal(isEdit ? `Edit Tugas (${t.kelas?.nama_kelas || ''})` : 'Buat & Publikasikan Tugas Baru', `
         <form onsubmit="simpanTugas(event, '${tugasId || ''}')" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -1653,53 +1708,162 @@
                 class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kelas Tujuan</label>
-              <select id="tugas-kelas" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
-                <option value="">-- Pilih Kelas --</option>
-                ${cache.kelas.map(k => `<option value="${k.id}" ${t?.kelas_id === k.id ? 'selected' : ''}>${escapeHtml(k.nama_kelas)}</option>`).join('')}
-              </select>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tenggat Waktu Pengumpulan</label>
+              <input type="datetime-local" id="tugas-deadline" value="${defaultDeadline}"
+                class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
             </div>
           </div>
+
+          ${!isEdit ? `
+            <!-- PILIH SEBAGIAN KELAS ATAU SEMUA KELAS -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-extrabold text-indigo-900 uppercase flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-4 h-4"></i> Target Kelas Publikasi
+                </label>
+                <div class="flex items-center gap-3">
+                  <span id="tugas-selected-count" class="text-[11px] font-bold text-indigo-600">0 dari ${cache.kelas.length} kelas dipilih</span>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1 rounded-lg border border-indigo-200 text-xs font-extrabold text-indigo-700 hover:bg-indigo-100">
+                    <input type="checkbox" id="tugas-select-all-kelas" onchange="toggleAllClassCheckboxes('tugas', this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                    <span>Pilih Semua Kelas</span>
+                  </label>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-36 overflow-y-auto pt-1">
+                ${cache.kelas.length === 0 ? '<p class="col-span-full text-xs text-slate-500">Belum ada kelas terdaftar.</p>' :
+                  cache.kelas.map(k => `
+                    <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer text-xs font-bold text-slate-700">
+                      <input type="checkbox" name="tugas-kelas-cb" value="${k.id}" onchange="updateSelectedClassCount('tugas')"
+                        class="rounded text-indigo-600 focus:ring-indigo-500" />
+                      <span class="truncate">${escapeHtml(k.nama_kelas)}</span>
+                    </label>
+                  `).join('')}
+              </div>
+            </div>
+          ` : (t.batch_id ? `
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-2 text-xs text-indigo-800">
+              <input type="checkbox" id="tugas-sync-batch" checked class="rounded text-indigo-600" />
+              <label for="tugas-sync-batch" class="font-bold cursor-pointer">Perbarui juga tugas ini di semua kelas yang dipublikasikan bersamaan</label>
+            </div>
+          ` : '')}
+
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Judul Tugas</label>
             <input type="text" id="tugas-judul" required value="${escapeHtml(t?.judul || '')}" placeholder="Contoh: Praktik Membuat Flowchart Algoritma"
               class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
           </div>
+
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Deskripsi & Instruksi Pengerjaan</label>
-            <textarea id="tugas-deskripsi" rows="4" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm">${escapeHtml(t?.deskripsi || '')}</textarea>
+            <textarea id="tugas-deskripsi" rows="3" placeholder="Tuliskan petunjuk langkah pengerjaan tugas untuk siswa..."
+              class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm">${escapeHtml(t?.deskripsi || '')}</textarea>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tenggat Waktu Pengumpulan</label>
-            <input type="datetime-local" id="tugas-deadline" value="${defaultDeadline}"
-              class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
+
+          <!-- SEMATKAN FILE WORD / PDF & LINK MEDIA SOSIAL -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1 flex items-center gap-1.5">
+                <i data-lucide="file-up" class="w-4 h-4 text-blue-600"></i> Sematkan File Word / PDF
+              </label>
+              ${t?.file_url ? `<p class="text-[11px] text-blue-600 font-bold mb-1.5 truncate">File saat ini: <a href="${escapeHtml(t.file_url)}" target="_blank" class="underline">${escapeHtml(t.file_nama || 'Unduh File')}</a></p>` : ''}
+              <input type="file" id="tugas-file-lampiran" accept=".doc,.docx,.pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
+                class="w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-xl p-1.5 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+              <p class="text-[10px] text-slate-400 mt-1">Format didukung: .doc, .docx, .pdf (Opsional)</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1 flex items-center gap-1.5">
+                <i data-lucide="share-2" class="w-4 h-4 text-rose-600"></i> Link Media Sosial / Video
+              </label>
+              <input type="url" id="tugas-link-medsos" value="${escapeHtml(t?.link_medsos || '')}"
+                placeholder="https://youtube.com/... atau instagram.com/..."
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+              <p class="text-[10px] text-slate-400 mt-1">Tempel tautan YouTube, Instagram, TikTok, Facebook, dll.</p>
+            </div>
           </div>
+
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-white hover:bg-amber-600">Simpan Tugas</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 text-white hover:bg-amber-600 shadow-sm">
+              ${isEdit ? 'Simpan Perubahan' : 'Publikasikan Tugas'}
+            </button>
           </div>
         </form>
-      `);
+      `, 'max-w-2xl');
     }
 
     async function simpanTugas(e, id) {
       e.preventDefault();
-      const payload = {
+      const existingTugas = id ? cache.tugas.find(x => x.id === id) : null;
+      let selectedKelasIds = [];
+
+      if (!id) {
+        selectedKelasIds = [...document.querySelectorAll('input[name="tugas-kelas-cb"]:checked')].map(cb => cb.value);
+        if (selectedKelasIds.length === 0) {
+          return showToast('Pilih minimal satu kelas atau centang "Pilih Semua Kelas".', 'error');
+        }
+      }
+
+      const fileInput = document.getElementById('tugas-file-lampiran');
+      let file_url = existingTugas?.file_url || null;
+      let file_nama = existingTugas?.file_nama || null;
+
+      if (fileInput && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!['doc', 'docx', 'pdf'].includes(ext)) {
+          return showToast('Lampiran tugas guru harus berupa file Word (.doc/.docx) atau PDF (.pdf).', 'error');
+        }
+        setLoading(true, 'Mengunggah lampiran materi...');
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = `materi_tugas/${currentUser.id}/${Date.now()}_${safeName}`;
+        const { error: upErr } = await sb.storage.from('lampiran_kelas').upload(filePath, file);
+        if (upErr) {
+          setLoading(false);
+          return showToast('Gagal mengunggah lampiran: ' + upErr.message, 'error');
+        }
+        const { data: pubData } = sb.storage.from('lampiran_kelas').getPublicUrl(filePath);
+        file_url = pubData.publicUrl;
+        file_nama = file.name;
+      }
+
+      const basePayload = {
         guru_id: currentUser.id,
         mata_pelajaran: document.getElementById('tugas-mapel').value.trim(),
-        kelas_id: document.getElementById('tugas-kelas').value,
         judul: document.getElementById('tugas-judul').value.trim(),
         deskripsi: document.getElementById('tugas-deskripsi').value.trim(),
-        tenggat_waktu: document.getElementById('tugas-deadline').value ? new Date(document.getElementById('tugas-deadline').value).toISOString() : null
+        tenggat_waktu: document.getElementById('tugas-deadline').value ? new Date(document.getElementById('tugas-deadline').value).toISOString() : null,
+        file_url,
+        file_nama,
+        link_medsos: document.getElementById('tugas-link-medsos').value.trim() || null
       };
-      setLoading(true, 'Menyimpan tugas...');
-      const { error } = id
-        ? await sb.from('tugas').update(payload).eq('id', id)
-        : await sb.from('tugas').insert([payload]);
+
+      setLoading(true, 'Menyimpan & mempublikasikan tugas...');
+      let error = null;
+
+      if (id) {
+        const syncBatch = document.getElementById('tugas-sync-batch')?.checked;
+        if (syncBatch && existingTugas?.batch_id) {
+          const res = await sb.from('tugas').update(basePayload).eq('batch_id', existingTugas.batch_id);
+          error = res.error;
+        } else {
+          const res = await sb.from('tugas').update(basePayload).eq('id', id);
+          error = res.error;
+        }
+      } else {
+        const batch_id = generateUUID();
+        const rowsToInsert = selectedKelasIds.map(kId => ({
+          ...basePayload,
+          kelas_id: kId,
+          batch_id
+        }));
+        const res = await sb.from('tugas').insert(rowsToInsert);
+        error = res.error;
+      }
+
       setLoading(false);
       if (error) return showToast(error.message, 'error');
       closeModal();
-      showToast('Tugas berhasil disimpan');
+      showToast(id ? 'Tugas berhasil diperbarui' : `Tugas berhasil dipublikasikan ke ${selectedKelasIds.length} kelas!`);
       await loadAllData();
       renderGuruTugas();
     }
@@ -1740,7 +1904,7 @@
                     <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1.5">
                       <p class="font-semibold text-slate-400">Jawaban Siswa:</p>
                       <p class="whitespace-pre-line">${escapeHtml(sub.jawaban_teks || '-')}</p>
-                      ${sub.file_url ? `<a href="${escapeHtml(sub.file_url)}" target="_blank" class="inline-flex items-center gap-1 text-indigo-600 font-bold hover:underline mt-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Lampiran File</a>` : ''}
+                      ${sub.file_url ? `<a href="${escapeHtml(sub.file_url)}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 mt-1"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Buka File Lampiran Siswa</a>` : ''}
                     </div>
                     <div class="flex items-center gap-2 pt-1">
                       <input type="number" id="nilai-${sub.id}" min="0" max="100" value="${sub.nilai ?? ''}" placeholder="Nilai (0-100)"
@@ -1774,7 +1938,7 @@
     }
 
     // =======================================================================
-    // 12. MODUL GURU: UJIAN (UH, PTS, ASAS) + GAMBAR SOAL + IMPORT WORD/EXCEL
+    // 12. MODUL GURU: JADWAL UJIAN MULTI-KELAS + BANK SOAL & GAMBAR
     // =======================================================================
     function renderGuruUjian(filterJenis = 'ALL') {
       const main = document.getElementById('main-content');
@@ -1791,7 +1955,7 @@
             `).join('')}
           </div>
           <button onclick="modalFormUjian()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> Buat Paket Ujian
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i> Buat Jadwal Ujian
           </button>
         </div>
 
@@ -1809,6 +1973,12 @@
                     </div>
                     <h4 class="font-extrabold text-slate-800 text-base">${escapeHtml(u.judul_ujian)}</h4>
                     <p class="text-xs font-semibold text-indigo-600">${escapeHtml(u.mata_pelajaran)} • ${u.durasi_menit} Menit</p>
+                    ${u.jadwal_mulai ? `
+                      <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-indigo-500"></i>
+                        <span>Jadwal: <strong>${formatDate(u.jadwal_mulai)}</strong></span>
+                      </p>
+                    ` : ''}
 
                     <div class="pt-2 flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
                       <span class="text-xs font-bold ${u.status_aktif ? 'text-emerald-600' : 'text-slate-400'}">
@@ -1839,7 +2009,7 @@
     }
 
     function modalFormUjian() {
-      openModal('Buat Paket Ujian Baru', `
+      openModal('Buat Jadwal & Paket Ujian Baru', `
         <form onsubmit="simpanUjian(event)" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -1851,55 +2021,101 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kelas Peserta</label>
-              <select id="ujian-kelas" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
-                <option value="">-- Pilih Kelas --</option>
-                ${cache.kelas.map(k => `<option value="${k.id}">${escapeHtml(k.nama_kelas)}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
               <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Mata Pelajaran</label>
               <input type="text" id="ujian-mapel" required value="${escapeHtml(currentProfile.mata_pelajaran_ampu || 'Informatika')}"
                 class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
             </div>
+          </div>
+
+          <!-- PILIH SEMUA KELAS ATAU BEBERAPA KELAS -->
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-extrabold text-emerald-900 uppercase flex items-center gap-1.5">
+                <i data-lucide="users" class="w-4 h-4"></i> Kelas Peserta Ujian
+              </label>
+              <div class="flex items-center gap-3">
+                <span id="ujian-selected-count" class="text-[11px] font-bold text-emerald-700">0 dari ${cache.kelas.length} kelas dipilih</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1 rounded-lg border border-emerald-200 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100">
+                  <input type="checkbox" id="ujian-select-all-kelas" onchange="toggleAllClassCheckboxes('ujian', this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                  <span>Pilih Semua Kelas</span>
+                </label>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-36 overflow-y-auto pt-1">
+              ${cache.kelas.length === 0 ? '<p class="col-span-full text-xs text-slate-500">Belum ada kelas terdaftar.</p>' :
+                cache.kelas.map(k => `
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer text-xs font-bold text-slate-700">
+                    <input type="checkbox" name="ujian-kelas-cb" value="${k.id}" onchange="updateSelectedClassCount('ujian')"
+                      class="rounded text-emerald-600 focus:ring-emerald-500" />
+                    <span class="truncate">${escapeHtml(k.nama_kelas)}</span>
+                  </label>
+                `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Durasi (Menit)</label>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tanggal & Jam Pelaksanaan</label>
+              <input type="datetime-local" id="ujian-jadwal"
+                class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Durasi Ujian (Menit)</label>
               <input type="number" id="ujian-durasi" required value="60" min="5" max="240"
                 class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
             </div>
           </div>
+
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Judul Ujian</label>
             <input type="text" id="ujian-judul" required placeholder="Contoh: Ulangan Harian 1 - Berpikir Komputasional"
               class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
           </div>
+
+          <div class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <input type="checkbox" id="ujian-langsung-aktif" class="rounded text-emerald-600" />
+            <label for="ujian-langsung-aktif" class="font-bold text-slate-700 cursor-pointer">Langsung aktifkan (buka akses ujian untuk siswa setelah disimpan)</label>
+          </div>
+
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Simpan Paket Ujian</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">Simpan Jadwal Ujian</button>
           </div>
         </form>
-      `);
+      `, 'max-w-2xl');
     }
 
     async function simpanUjian(e) {
       e.preventDefault();
-      const payload = {
+      const selectedKelasIds = [...document.querySelectorAll('input[name="ujian-kelas-cb"]:checked')].map(cb => cb.value);
+      if (selectedKelasIds.length === 0) {
+        return showToast('Pilih minimal satu kelas atau centang "Pilih Semua Kelas".', 'error');
+      }
+
+      const batch_id = generateUUID();
+      const jadwalVal = document.getElementById('ujian-jadwal').value;
+      const basePayload = {
         guru_id: currentUser.id,
         jenis_ujian: document.getElementById('ujian-jenis').value,
-        kelas_id: document.getElementById('ujian-kelas').value,
         mata_pelajaran: document.getElementById('ujian-mapel').value.trim(),
         durasi_menit: Number(document.getElementById('ujian-durasi').value),
         judul_ujian: document.getElementById('ujian-judul').value.trim(),
-        status_aktif: false
+        jadwal_mulai: jadwalVal ? new Date(jadwalVal).toISOString() : null,
+        status_aktif: document.getElementById('ujian-langsung-aktif').checked,
+        batch_id
       };
-      setLoading(true);
-      const { error } = await sb.from('ujian').insert([payload]);
+
+      const rowsToInsert = selectedKelasIds.map(kId => ({
+        ...basePayload,
+        kelas_id: kId
+      }));
+
+      setLoading(true, 'Menyimpan jadwal ujian...');
+      const { error } = await sb.from('ujian').insert(rowsToInsert);
       setLoading(false);
       if (error) return showToast(error.message, 'error');
       closeModal();
-      showToast('Paket ujian berhasil dibuat');
+      showToast(`Jadwal ujian berhasil dibuat untuk ${selectedKelasIds.length} kelas!`);
       await loadAllData();
       renderGuruUjian();
     }
@@ -1932,8 +2148,19 @@
       if (error) return showToast(error.message, 'error');
 
       const u = cache.ujian.find(x => x.id === ujianId);
-      openModal(`Bank Soal: ${u.judul_ujian} (${soalList.length} Soal)`, `
+      const siblingUjian = u?.batch_id ? cache.ujian.filter(x => x.batch_id === u.batch_id) : [];
+
+      openModal(`Bank Soal: ${u.judul_ujian} - ${u.kelas?.nama_kelas || ''} (${soalList.length} Soal)`, `
         <div class="space-y-6">
+          ${siblingUjian.length > 1 ? `
+            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center gap-2.5 text-xs text-indigo-900">
+              <input type="checkbox" id="sync-soal-batch" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <label for="sync-soal-batch" class="font-bold cursor-pointer">
+                Salin otomatis soal yang ditambahkan/diimpor ke seluruh <strong>${siblingUjian.length} kelas</strong> dalam jadwal paket ujian ini
+              </label>
+            </div>
+          ` : ''}
+
           <!-- Panel Import Soal dari Word & Excel -->
           <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2028,6 +2255,15 @@ Kunci: B</pre>
       `, 'max-w-3xl');
     }
 
+    function getTargetUjianIdsForBatch(ujianId) {
+      const u = cache.ujian.find(x => x.id === ujianId);
+      const syncChecked = document.getElementById('sync-soal-batch')?.checked;
+      if (syncChecked && u?.batch_id) {
+        return cache.ujian.filter(x => x.batch_id === u.batch_id).map(x => x.id);
+      }
+      return [ujianId];
+    }
+
     function downloadTemplateSoalExcel() {
       const sample = [
         {
@@ -2061,7 +2297,7 @@ Kunci: B</pre>
 
       const file = fileInput.files[0];
       const ext = file.name.split('.').pop().toLowerCase();
-      let parsedSoal = [];
+      let rawSoal = [];
 
       setLoading(true, 'Membaca & memproses butir soal...');
       try {
@@ -2080,7 +2316,7 @@ Kunci: B</pre>
             const kunci = String(r['Kunci'] || r['Kunci Jawaban'] || r['kunci_jawaban'] || 'A').trim().toUpperCase().charAt(0);
 
             if (pertanyaan && opsi_a && opsi_b && opsi_c && opsi_d && ['A', 'B', 'C', 'D'].includes(kunci)) {
-              parsedSoal.push({ ujian_id: ujianId, pertanyaan, opsi_a, opsi_b, opsi_c, opsi_d, kunci_jawaban: kunci });
+              rawSoal.push({ pertanyaan, opsi_a, opsi_b, opsi_c, opsi_d, kunci_jawaban: kunci });
             }
           });
         } else if (ext === 'docx') {
@@ -2092,7 +2328,7 @@ Kunci: B</pre>
           const commitCurrent = () => {
             if (current && current.pertanyaan && current.opsi_a && current.opsi_b && current.opsi_c && current.opsi_d) {
               if (!['A', 'B', 'C', 'D'].includes(current.kunci_jawaban)) current.kunci_jawaban = 'A';
-              parsedSoal.push(current);
+              rawSoal.push(current);
             }
           };
 
@@ -2103,7 +2339,7 @@ Kunci: B</pre>
 
             if (matchQ) {
               commitCurrent();
-              current = { ujian_id: ujianId, pertanyaan: matchQ[2].trim(), opsi_a: '', opsi_b: '', opsi_c: '', opsi_d: '', kunci_jawaban: 'A' };
+              current = { pertanyaan: matchQ[2].trim(), opsi_a: '', opsi_b: '', opsi_c: '', opsi_d: '', kunci_jawaban: 'A' };
             } else if (matchOpt && current) {
               const letter = matchOpt[1].toLowerCase();
               current[`opsi_${letter}`] = matchOpt[2].trim();
@@ -2123,16 +2359,22 @@ Kunci: B</pre>
         return showToast('Gagal membaca file: ' + err.message, 'error');
       }
 
-      if (parsedSoal.length === 0) {
+      if (rawSoal.length === 0) {
         setLoading(false);
         return showToast('Tidak ada soal valid yang ditemukan. Periksa kembali format file Anda.', 'error');
       }
 
-      const { error } = await sb.from('soal_ujian').insert(parsedSoal);
+      const targetUjianIds = getTargetUjianIdsForBatch(ujianId);
+      const rowsToInsert = [];
+      targetUjianIds.forEach(tId => {
+        rawSoal.forEach(item => rowsToInsert.push({ ...item, ujian_id: tId }));
+      });
+
+      const { error } = await sb.from('soal_ujian').insert(rowsToInsert);
       setLoading(false);
       if (error) return showToast('Gagal menyimpan soal: ' + error.message, 'error');
 
-      showToast(`${parsedSoal.length} butir soal berhasil diimpor!`);
+      showToast(`${rawSoal.length} butir soal berhasil diimpor ke ${targetUjianIds.length} kelas!`);
       modalKelolaSoal(ujianId);
     }
 
@@ -2154,8 +2396,7 @@ Kunci: B</pre>
         gambar_url = pubData.publicUrl;
       }
 
-      const payload = {
-        ujian_id: ujianId,
+      const baseSoal = {
         pertanyaan: document.getElementById('soal-tanya').value.trim(),
         gambar_url,
         opsi_a: document.getElementById('soal-a').value.trim(),
@@ -2164,10 +2405,14 @@ Kunci: B</pre>
         opsi_d: document.getElementById('soal-d').value.trim(),
         kunci_jawaban: document.getElementById('soal-kunci').value
       };
-      const { error } = await sb.from('soal_ujian').insert([payload]);
+
+      const targetUjianIds = getTargetUjianIdsForBatch(ujianId);
+      const rowsToInsert = targetUjianIds.map(tId => ({ ...baseSoal, ujian_id: tId }));
+
+      const { error } = await sb.from('soal_ujian').insert(rowsToInsert);
       setLoading(false);
       if (error) return showToast(error.message, 'error');
-      showToast('Soal berhasil ditambahkan');
+      showToast(`Soal berhasil ditambahkan ke ${targetUjianIds.length} kelas`);
       modalKelolaSoal(ujianId);
     }
 
@@ -2181,7 +2426,7 @@ Kunci: B</pre>
     function modalHasilUjianGuru(ujianId) {
       const u = cache.ujian.find(x => x.id === ujianId);
       const list = cache.hasilUjian.filter(h => h.ujian_id === ujianId);
-      openModal(`Hasil Peserta: ${u.judul_ujian}`, `
+      openModal(`Hasil Peserta: ${u.judul_ujian} (${u.kelas?.nama_kelas || ''})`, `
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -2321,7 +2566,7 @@ Kunci: B</pre>
     }
 
     // =======================================================================
-    // 14. MODUL SISWA: DASHBOARD, ABSENSI (HADIR/SAKIT/IZIN), KELAS, TUGAS, CBT
+    // 14. MODUL SISWA: DASHBOARD, ABSENSI, KELAS, TUGAS (MAX 1 MB), CBT
     // =======================================================================
     function renderSiswaDashboard() {
       const myTugas = cache.tugas.filter(t => t.kelas_id === currentProfile.kelas_id);
@@ -2334,7 +2579,6 @@ Kunci: B</pre>
 
       const main = document.getElementById('main-content');
       main.innerHTML = `
-        <!-- Banner Sambutan Siswa -->
         <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 rounded-3xl p-6 text-white shadow-lg shadow-emerald-200/60 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white/20 backdrop-blur-xs">Ruang Belajar Siswa</span>
@@ -2485,7 +2729,6 @@ Kunci: B</pre>
       main.innerHTML = `
         ${feedbackCard}
 
-        <!-- Pilihan Kartu Absensi Siswa (3 Tombol Warna-Warni: Hadir, Sakit, Izin) -->
         <div class="bg-white p-6 rounded-3xl border border-emerald-100 shadow-xs space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
@@ -2496,7 +2739,6 @@ Kunci: B</pre>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <!-- KARTU 1: HADIR (HIJAU ZAMRUD) -->
             <button onclick="prosesAbsenSiswa('Hadir')" ${isAlfaByGuru ? 'disabled' : ''}
               class="group relative overflow-hidden p-6 rounded-3xl text-left transition-all duration-200 border-2 ${todayRec?.status === 'Hadir' ? 'border-emerald-600 ring-4 ring-emerald-100' : 'border-emerald-100 hover:border-emerald-400 hover:-translate-y-1'} bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 disabled:opacity-50">
               <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-green-600 text-white flex items-center justify-center shadow-lg shadow-emerald-200 mb-4 group-hover:scale-110 transition-transform">
@@ -2509,7 +2751,6 @@ Kunci: B</pre>
               </span>
             </button>
 
-            <!-- KARTU 2: SAKIT (ORANYE / AMBER) -->
             <button onclick="modalAbsenSakitIzin('Sakit')" ${isAlfaByGuru ? 'disabled' : ''}
               class="group relative overflow-hidden p-6 rounded-3xl text-left transition-all duration-200 border-2 ${todayRec?.status === 'Sakit' ? 'border-amber-500 ring-4 ring-amber-100' : 'border-amber-100 hover:border-amber-400 hover:-translate-y-1'} bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 disabled:opacity-50">
               <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg shadow-amber-200 mb-4 group-hover:scale-110 transition-transform">
@@ -2522,7 +2763,6 @@ Kunci: B</pre>
               </span>
             </button>
 
-            <!-- KARTU 3: IZIN (BIRU / SKY-INDIGO) -->
             <button onclick="modalAbsenSakitIzin('Izin')" ${isAlfaByGuru ? 'disabled' : ''}
               class="group relative overflow-hidden p-6 rounded-3xl text-left transition-all duration-200 border-2 ${todayRec?.status === 'Izin' ? 'border-sky-600 ring-4 ring-sky-100' : 'border-sky-100 hover:border-sky-400 hover:-translate-y-1'} bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 disabled:opacity-50">
               <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-sky-200 mb-4 group-hover:scale-110 transition-transform">
@@ -2537,7 +2777,6 @@ Kunci: B</pre>
           </div>
         </div>
 
-        <!-- Riwayat Kehadiran Siswa -->
         <div class="bg-white p-6 rounded-3xl border border-emerald-100 shadow-xs space-y-4">
           <h4 class="font-extrabold text-slate-800">Riwayat Kehadiran Saya</h4>
           <div class="overflow-x-auto">
@@ -2675,9 +2914,10 @@ Kunci: B</pre>
           ${myTugas.length === 0 ? '<div class="col-span-full bg-white p-12 rounded-2xl text-center text-slate-400">Belum ada tugas untuk kelas Anda.</div>' :
             myTugas.map(t => {
               const sub = mySubmissions.find(s => s.tugas_id === t.id);
+              const soc = detectSocialPlatform(t.link_medsos);
               return `
                 <div class="bg-white p-6 rounded-2xl border border-emerald-100 shadow-xs flex flex-col justify-between space-y-4">
-                  <div class="space-y-2">
+                  <div class="space-y-2.5">
                     <div class="flex items-center justify-between">
                       <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-700">${escapeHtml(t.mata_pelajaran)}</span>
                       ${sub
@@ -2688,6 +2928,27 @@ Kunci: B</pre>
                     </div>
                     <h4 class="font-extrabold text-slate-800 text-base">${escapeHtml(t.judul)}</h4>
                     <p class="text-xs text-slate-600 whitespace-pre-line">${escapeHtml(t.deskripsi || '-')}</p>
+
+                    <!-- Materi Lampiran Word/PDF & Link Media Sosial dari Guru -->
+                    ${(t.file_url || t.link_medsos) ? `
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        ${t.file_url ? `
+                          <a href="${escapeHtml(t.file_url)}" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+                            <i data-lucide="file-down" class="w-4 h-4"></i>
+                            <span>Unduh Materi (${escapeHtml(t.file_nama || 'Word/PDF')})</span>
+                          </a>
+                        ` : ''}
+                        ${soc ? `
+                          <a href="${escapeHtml(t.link_medsos)}" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${soc.cls}">
+                            <i data-lucide="${soc.icon}" class="w-4 h-4"></i>
+                            <span>Buka ${soc.label}</span>
+                          </a>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+
                     <p class="text-xs text-slate-400 pt-1">Tenggat: ${formatDate(t.tenggat_waktu)}</p>
                     ${sub?.catatan_guru ? `<div class="p-2.5 rounded-xl bg-amber-50 text-xs text-amber-800"><strong>Catatan Guru:</strong> ${escapeHtml(sub.catatan_guru)}</div>` : ''}
                   </div>
@@ -2703,25 +2964,68 @@ Kunci: B</pre>
             }).join('')}
         </div>
       `;
+      lucide.createIcons();
+    }
+
+    function cekUkuranFileSiswa(inputEl) {
+      const warnEl = document.getElementById('kumpul-file-warn');
+      if (!inputEl.files || inputEl.files.length === 0) {
+        if (warnEl) warnEl.classList.add('hidden');
+        return true;
+      }
+      const file = inputEl.files[0];
+      if (file.size > MAX_SISWA_FILE_BYTES) {
+        const mb = (file.size / (1024 * 1024)).toFixed(2);
+        const msg = `Ukuran file "${file.name}" (${mb} MB) melebihi batas maksimal 1 MB! Silakan kompres atau pilih file lain.`;
+        if (warnEl) {
+          warnEl.textContent = msg;
+          warnEl.classList.remove('hidden');
+        }
+        showToast(msg, 'error');
+        inputEl.value = '';
+        return false;
+      }
+      if (warnEl) warnEl.classList.add('hidden');
+      return true;
     }
 
     function modalKumpulTugas(tugasId) {
       const t = cache.tugas.find(x => x.id === tugasId);
       const sub = cache.pengumpulan.find(p => p.tugas_id === tugasId && p.siswa_id === currentUser.id);
       const locked = sub && sub.nilai !== null;
+      const soc = detectSocialPlatform(t.link_medsos);
 
       openModal(`Pengumpulan: ${t.judul}`, `
         <form onsubmit="prosesKumpulTugas(event, '${tugasId}', '${sub?.id || ''}')" class="space-y-4">
+          ${(t.file_url || t.link_medsos) ? `
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <p class="text-[11px] font-bold uppercase text-slate-500">Lampiran Materi dari Guru:</p>
+              <div class="flex flex-wrap gap-2">
+                ${t.file_url ? `<a href="${escapeHtml(t.file_url)}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> ${escapeHtml(t.file_nama || 'Unduh File Word/PDF')}</a>` : ''}
+                ${soc ? `<a href="${escapeHtml(t.link_medsos)}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold ${soc.cls}"><i data-lucide="${soc.icon}" class="w-3.5 h-3.5"></i> ${soc.label}</a>` : ''}
+              </div>
+            </div>
+          ` : ''}
+
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Jawaban Teks / Penjelasan</label>
-            <textarea id="kumpul-teks" rows="5" required ${locked ? 'disabled' : ''} placeholder="Tulis jawaban tugas Anda di sini..."
+            <textarea id="kumpul-teks" rows="4" required ${locked ? 'disabled' : ''} placeholder="Tulis jawaban tugas Anda di sini..."
               class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm">${escapeHtml(sub?.jawaban_teks || '')}</textarea>
           </div>
+
           <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Unggah File Lampiran (Opsional - PDF/Word/Gambar)</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-slate-600 uppercase">Sertakan File Jawaban (Opsional)</label>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">Maksimal Ukuran: 1 MB</span>
+            </div>
             ${sub?.file_url ? `<p class="text-xs mb-2"><a href="${escapeHtml(sub.file_url)}" target="_blank" class="text-emerald-600 font-bold underline">Lihat file yang sudah diunggah</a></p>` : ''}
-            ${!locked ? `<input type="file" id="kumpul-file" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />` : ''}
+            ${!locked ? `
+              <input type="file" id="kumpul-file" onchange="cekUkuranFileSiswa(this)"
+                class="w-full text-xs text-slate-500 border border-slate-200 rounded-xl p-1.5 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+              <p id="kumpul-file-warn" class="hidden text-xs font-bold text-rose-600 mt-1.5"></p>
+            ` : ''}
           </div>
+
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
             ${!locked ? `<button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Kirim Tugas</button>` : ''}
@@ -2736,9 +3040,15 @@ Kunci: B</pre>
       const fileInput = document.getElementById('kumpul-file');
       let file_url = subId ? cache.pengumpulan.find(p => p.id === subId)?.file_url : null;
 
-      setLoading(true, 'Mengirim tugas...');
       if (fileInput && fileInput.files.length > 0) {
+        if (!cekUkuranFileSiswa(fileInput)) return;
+
         const file = fileInput.files[0];
+        if (file.size > MAX_SISWA_FILE_BYTES) {
+          return showToast('Ukuran file melebihi batas maksimal 1 MB!', 'error');
+        }
+
+        setLoading(true, 'Mengunggah file tugas...');
         const filePath = `${currentUser.id}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const { error: upErr } = await sb.storage.from('lampiran_kelas').upload(filePath, file);
         if (upErr) {
@@ -2749,6 +3059,7 @@ Kunci: B</pre>
         file_url = pubUrl.publicUrl;
       }
 
+      setLoading(true, 'Mengirim tugas...');
       const payload = { tugas_id: tugasId, siswa_id: currentUser.id, jawaban_teks, file_url, submitted_at: new Date().toISOString() };
       const { error } = subId
         ? await sb.from('pengumpulan_tugas').update(payload).eq('id', subId)
@@ -2783,6 +3094,7 @@ Kunci: B</pre>
                     </div>
                     <h4 class="font-extrabold text-slate-800 text-base">${escapeHtml(u.judul_ujian)}</h4>
                     <p class="text-xs text-slate-500">${escapeHtml(u.mata_pelajaran)}</p>
+                    ${u.jadwal_mulai ? `<p class="text-[11px] text-emerald-700 font-semibold">Jadwal: ${formatDate(u.jadwal_mulai)}</p>` : ''}
                   </div>
 
                   <div class="pt-3 border-t border-slate-100">
@@ -3008,167 +3320,4 @@ Kunci: B</pre>
               </div>
               ${isGuru ? `
                 <div>
-                  <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Mata Pelajaran Ampu</label>
-                  <input type="text" id="set-mapel" value="${escapeHtml(currentProfile.mata_pelajaran_ampu || '')}"
-                    class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm" />
-                </div>
-              ` : ''}
-              <button type="submit" class="px-5 py-2.5 ${btnPrimary} text-white text-xs font-bold rounded-xl">
-                Simpan Profil
-              </button>
-            </form>
-
-            <hr class="border-slate-100" />
-
-            <form onsubmit="gantiPasswordSaya(event)" class="space-y-3">
-              <label class="block text-xs font-bold text-slate-500 uppercase">Ganti Kata Sandi Baru</label>
-              <div class="flex gap-2">
-                <input type="password" id="set-newpass" required minlength="6" placeholder="Password baru (min. 6 karakter)"
-                  class="flex-1 px-3.5 py-2 border border-slate-200 rounded-xl text-sm" />
-                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl">
-                  Ubah
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="space-y-6">
-            ${isGuru ? `
-              <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-5">
-                <div>
-                  <h3 class="font-extrabold text-slate-800">Persentase Bobot Rekap Nilai</h3>
-                  <p class="text-xs text-slate-500">Pastikan total keseluruhan bobot berjumlah 100%.</p>
-                </div>
-                <form onsubmit="simpanBobotNilai(event)" class="space-y-4">
-                  <div class="grid grid-cols-2 gap-4">
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 mb-1">Tugas (%)</label>
-                      <input type="number" id="bobot-tugas" required value="${bobot.tugas}" min="0" max="100" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 mb-1">Ulangan Harian (%)</label>
-                      <input type="number" id="bobot-uh" required value="${bobot.uh}" min="0" max="100" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 mb-1">PTS (%)</label>
-                      <input type="number" id="bobot-pts" required value="${bobot.pts}" min="0" max="100" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 mb-1">ASAS (%)</label>
-                      <input type="number" id="bobot-asas" required value="${bobot.asas}" min="0" max="100" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold" />
-                    </div>
-                  </div>
-                  <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">
-                    Simpan Konfigurasi Bobot
-                  </button>
-                </form>
-              </div>
-            ` : ''}
-
-            <!-- Kartu Aset PWA & Install Aplikasi HP -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4">
-              <div>
-                <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
-                  <i data-lucide="smartphone" class="w-5 h-5 text-indigo-600"></i> Aplikasi HP (PWA)
-                </h3>
-                <p class="text-xs text-slate-500 mt-1">Pasang portal ini sebagai aplikasi mandiri di HP Android atau iPhone.</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="triggerInstallPWA()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5">
-                  <i data-lucide="download" class="w-4 h-4"></i> Pasang di Perangkat Ini
-                </button>
-                ${isGuru ? `
-                  <button type="button" onclick="unduhIkonPWA(192)" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">
-                    Unduh icon-192.png
-                  </button>
-                  <button type="button" onclick="unduhIkonPWA(512)" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">
-                    Unduh icon-512.png
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      lucide.createIcons();
-    }
-
-    function unduhIkonPWA(size) {
-      const cv = document.createElement('canvas');
-      cv.width = size;
-      cv.height = size;
-      const ctx = cv.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#4f46e5');
-      grad.addColorStop(0.5, '#0284c7');
-      grad.addColorStop(1, '#10b981');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `bold ${Math.round(size * 0.35)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🎓', size / 2, size * 0.41);
-
-      ctx.font = `800 ${Math.round(size * 0.105)}px sans-serif`;
-      ctx.fillText('SMART LMS', size / 2, size * 0.73);
-
-      const a = document.createElement('a');
-      a.download = `icon-${size}.png`;
-      a.href = cv.toDataURL('image/png');
-      a.click();
-      showToast(`File icon-${size}.png berhasil diunduh!`);
-    }
-
-    async function simpanProfilSaya(e) {
-      e.preventDefault();
-      const updates = {
-        nama_lengkap: document.getElementById('set-nama').value.trim(),
-        nis_nip: document.getElementById('set-nisnip').value.trim()
-      };
-      if (currentProfile.role === 'guru') {
-        updates.mata_pelajaran_ampu = document.getElementById('set-mapel').value.trim();
-      }
-      setLoading(true);
-      const { error } = await sb.from('profiles').update(updates).eq('id', currentUser.id);
-      setLoading(false);
-      if (error) return showToast(error.message, 'error');
-      Object.assign(currentProfile, updates);
-      document.getElementById('user-display-name').textContent = currentProfile.nama_lengkap;
-      showToast('Profil berhasil diperbarui');
-    }
-
-    async function gantiPasswordSaya(e) {
-      e.preventDefault();
-      const password = document.getElementById('set-newpass').value;
-      setLoading(true);
-      const { error } = await sb.auth.updateUser({ password });
-      setLoading(false);
-      if (error) return showToast(error.message, 'error');
-      document.getElementById('set-newpass').value = '';
-      showToast('Kata sandi berhasil diubah');
-    }
-
-    async function simpanBobotNilai(e) {
-      e.preventDefault();
-      const tugas = Number(document.getElementById('bobot-tugas').value);
-      const uh = Number(document.getElementById('bobot-uh').value);
-      const pts = Number(document.getElementById('bobot-pts').value);
-      const asas = Number(document.getElementById('bobot-asas').value);
-
-      if (tugas + uh + pts + asas !== 100) {
-        return showToast(`Total bobot saat ini ${tugas + uh + pts + asas}%. Harus tepat 100%!`, 'error');
-      }
-      const bobot_nilai = { tugas, uh, pts, asas };
-      setLoading(true);
-      const { error } = await sb.from('profiles').update({ bobot_nilai }).eq('id', currentUser.id);
-      setLoading(false);
-      if (error) return showToast(error.message, 'error');
-      currentProfile.bobot_nilai = bobot_nilai;
-      showToast('Bobot nilai berhasil disimpan');
-    }
-  </script>
-</body>
-</html>
+                  <label class="block
